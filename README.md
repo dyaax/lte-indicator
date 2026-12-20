@@ -91,3 +91,7 @@ See [TEST_REPORT.md](TEST_REPORT.md) for what was and was not tested.
 - [OMCDecoder](https://github.com/soulr344/OMCDecoder), used as the reference for Samsung's carrier file encoding
 
 This is an unofficial project, not affiliated with Samsung or ExtremeROM.
+
+## Licence
+
+[MIT](LICENSE)
