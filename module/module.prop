@@ -1,0 +1,6 @@
+id=lte_indicator
+name=LTE indicator (4G to LTE) for ExtremeROM
+version=v1.0.0
+versionCode=100
+author=Dya
+description=Shows LTE / LTE+ instead of 4G / 4G+ in the One UI 7 status bar using Samsung's own SystemUI switch. Visual only. Tap Action to turn it on or off.
