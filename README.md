@@ -2,6 +2,14 @@
 
 A small KernelSU module that shows **LTE** instead of **4G**, and **LTE+** instead of **4G+**, in the status bar of Samsung One UI 7.
 
+**Before**
+
+![Status bar showing 4G+ before installing the module](images/before.jpg)
+
+**After**
+
+![Status bar showing LTE+ after installing the module](images/after.jpg)
+
 | Before | After |
 |---|---|
 | 4G | LTE |
