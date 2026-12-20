@@ -61,20 +61,60 @@ If the phone does not boot properly, use any one of these:
 
 Many 4G to LTE mods replace icons or the whole SystemUI app. This one does not need to, because One UI 7 already contains a switch for it. Samsung uses it for carriers that prefer the LTE name.
 
-SystemUI turns on `USE_LTE_INSTEAD_OF_4G` when the carrier setting `CscFeature_SystemUI_ConfigOverrideDataIcon` equals `LTE`. It then picks Samsung's own icons:
+The switch is a carrier setting. The module adds this one line to your carrier's settings:
+
+```xml
+<CscFeature_SystemUI_ConfigOverrideDataIcon>LTE</CscFeature_SystemUI_ConfigOverrideDataIcon>
+```
+
+When SystemUI sees that line, it turns on `USE_LTE_INSTEAD_OF_4G` and picks Samsung's own LTE icons:
 
 | Network | Switch off | Switch on |
 |---|---|---|
-| LTE | `FOUR_G` | `LTE` |
-| LTE with carrier aggregation | `FOUR_G_PLUS` | `LTE_PLUS` |
+| LTE | `FOUR_G` (4G) | `LTE` (LTE) |
+| LTE with carrier aggregation | `FOUR_G_PLUS` (4G+) | `LTE_PLUS` (LTE+) |
 
-On each boot, before SystemUI starts, the module:
+### What happens at each boot
 
-1. finds the active carrier file (`cscfeature.xml`), so no carrier is hardcoded;
-2. decodes it and adds that one setting to a copy;
-3. checks the copy, then mounts it over the original until the next reboot.
+1. Before SystemUI starts, the module finds your active carrier file, `cscfeature.xml`. No carrier is hardcoded.
+2. It reads the file and decodes it, because Samsung stores it in an encoded form.
+3. It saves a decoded copy in the module's own folder and adds the line above.
+4. It checks that the copy is complete.
+5. It mounts the copy over the original. Android now sees the copy, while the original stays unchanged underneath.
 
-If any step fails, the original file stays in use. Patching takes about 0.15 seconds on an S10+.
+If any step fails, the original file stays in use and you see 4G as usual. Patching takes about 0.15 seconds on an S10+.
+
+## Which files it touches
+
+**Covered by a temporary mount (one file, never edited)**
+
+| File | Why |
+|---|---|
+| `/optics/configs/carriers/.../<carrier>/conf/system/cscfeature.xml` | Your carrier's feature settings. The exact folder depends on your carrier code, for example `single/EUX`. |
+
+**Created in the module's own folder, `/data/adb/modules/lte_indicator/`**
+
+| File | Why |
+|---|---|
+| `cscfeature.xml` | The patched copy, made again at each boot |
+| `status.txt` | One line saying whether the last boot worked |
+| `off` | Exists only when you turned the labels off with the Action button |
+
+The module's scripts are in that folder too.
+
+**Only read**
+
+| File or value | Why |
+|---|---|
+| `SystemUI.apk` | Checked once, during installation, to see if it has the switch |
+| `mdc.system.path`, `persist.sys.omc_path` | System properties that say where the carrier file is |
+
+**Not touched**
+
+- `SystemUI.apk`, `framework-res.apk` and every other app or framework file
+- Modem, radio, APN and network mode settings
+- `customer_carrier_feature.json`, the carrier file next to the patched one
+- The `/system`, `/vendor`, `/product` and `/optics` partitions, which are never written to
 
 ## Limits
 
